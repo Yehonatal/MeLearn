@@ -1,0 +1,461 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .root { padding: 1rem 0; font-family: var(--font-sans); }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .tab { padding: 6px 14px; border-radius: var(--radius); border: 0.5px solid var(--border-strong); background: transparent; cursor: pointer; font-size: 13px; color: var(--text-secondary); transition: all 0.15s; }
+  .tab:hover { background: var(--surface-1); color: var(--text-primary); }
+  .tab.active { background: var(--bg-accent); color: var(--text-accent); border-color: var(--border-accent); font-weight: 500; }
+  .week-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 1rem; }
+  .week-title { font-size: 17px; font-weight: 500; color: var(--text-primary); }
+  .week-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
+  .week-badge { font-size: 12px; padding: 4px 10px; border-radius: var(--radius); white-space: nowrap; flex-shrink: 0; }
+  .progress-bar-wrap { background: var(--surface-1); border-radius: 20px; height: 6px; margin-bottom: 1.25rem; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 20px; background: var(--fill-accent); transition: width 0.3s; }
+  .hours-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.25rem; }
+  .hours-card { background: var(--surface-1); border-radius: 10px; border: 0.5px solid var(--border); padding: 10px 12px; text-align: center; }
+  .hours-num { font-size: 22px; font-weight: 500; color: var(--text-primary); }
+  .hours-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .schedule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+  .schedule-card { background: var(--surface-1); border-radius: 10px; border: 0.5px solid var(--border); padding: 12px 14px; }
+  .schedule-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 8px; }
+  .schedule-row { font-size: 13px; color: var(--text-primary); display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 0.5px solid var(--border); }
+  .schedule-row:last-child { border-bottom: none; }
+  .schedule-row .time { color: var(--text-accent); font-size: 11px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+  .schedule-row .task { color: var(--text-secondary); font-size: 12px; text-align: right; }
+  .section-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 8px; margin-top: 1rem; }
+  .checklist { display: flex; flex-direction: column; gap: 4px; }
+  .item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: var(--radius); border: 0.5px solid transparent; cursor: pointer; transition: background 0.1s; }
+  .item:hover { background: var(--surface-1); }
+  .item.done { opacity: 0.5; }
+  .checkbox { width: 16px; height: 16px; border-radius: 4px; border: 0.5px solid var(--border-strong); flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; }
+  .item.done .checkbox { background: var(--fill-success); border-color: var(--fill-success); }
+  .checkmark { display: none; color: white; font-size: 10px; font-weight: 700; }
+  .item.done .checkmark { display: block; }
+  .item-text { font-size: 14px; color: var(--text-primary); line-height: 1.45; }
+  .item.done .item-text { text-decoration: line-through; color: var(--text-muted); }
+  .item-tag { font-size: 11px; padding: 2px 7px; border-radius: 20px; margin-left: 6px; white-space: nowrap; }
+  .divider { height: 0.5px; background: var(--border); margin: 1rem 0; }
+  .week-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; }
+  .nav-btn { padding: 7px 16px; border-radius: var(--radius); border: 0.5px solid var(--border-strong); background: transparent; cursor: pointer; font-size: 13px; color: var(--text-secondary); }
+  .nav-btn:hover { background: var(--surface-1); color: var(--text-primary); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .progress-label { font-size: 12px; color: var(--text-muted); }
+</style>
+
+<div class="root">
+  <h2 class="sr-only">6–8 week Odoo Python mastery plan with 4h weekdays and 10h weekends</h2>
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+</div>
+
+<script>
+const WEEKS = [
+  {
+    title: "Week 1–2: Python internals + ORM foundation",
+    subtitle: "Build the mental model everything else rests on",
+    badge: "Foundation",
+    badgeColor: "background: var(--bg-accent); color: var(--text-accent);",
+    weekdaySchedule: [
+      { day: "Mon", time: "4h", blocks: [
+        { time: "0–1.5h", task: "MRO & multiple inheritance — trace manually" },
+        { time: "1.5–3h", task: "Descriptors — build one from scratch" },
+        { time: "3–4h", task: "Tinker: recreate a simple Odoo field as a descriptor" },
+      ]},
+      { day: "Tue", time: "4h", blocks: [
+        { time: "0–1h", task: "Metaclasses & how Odoo registry collects models" },
+        { time: "1–2.5h", task: "Decorators with + without args, stacking, functools.wraps" },
+        { time: "2.5–4h", task: "Write your own @api.depends-style decorator" },
+      ]},
+      { day: "Wed", time: "4h", blocks: [
+        { time: "0–1.5h", task: "Context managers: __enter__/__exit__ + contextlib" },
+        { time: "1.5–3h", task: "Odoo env: self.env, self.env.cr, self.env.context" },
+        { time: "3–4h", task: "sudo(), with_context(), with_user() — build examples" },
+      ]},
+      { day: "Thu", time: "4h", blocks: [
+        { time: "0–2h", task: "_name vs _inherit vs _inherits — nail the difference" },
+        { time: "2–3.5h", task: "self as recordset: empty, single, multi — all cases" },
+        { time: "3.5–4h", task: "filtered(), mapped(), sorted() real scenarios" },
+      ]},
+      { day: "Fri", time: "4h", blocks: [
+        { time: "0–2h", task: "Compute methods: @api.depends, store=True vs False" },
+        { time: "2–3h", task: "Review all AI-generated code from work this week" },
+        { time: "3–4h", task: "Gap doc: write everything that confused you" },
+      ]},
+    ],
+    weekendSchedule: [
+      { block: "Sat 0–3h", task: "Build bare Odoo module from scratch — no AI" },
+      { block: "Sat 3–5h", task: "Add computed + relational fields, debug all errors" },
+      { block: "Sat 5–7h", task: "Read community module line by line — explain every decision" },
+      { block: "Sat 7–10h", task: "Rebuild what you read from memory" },
+      { block: "Sun 0–4h", task: "Read 2nd community module — different domain" },
+      { block: "Sun 4–7h", task: "Add _inherit override to your wk1 module" },
+      { block: "Sun 7–10h", task: "Fix everything broken, document what you learned" },
+    ],
+    sections: [
+      {
+        label: "Python internals",
+        tag: { label: "Python", color: "background: var(--bg-pro); color: var(--text-pro);" },
+        items: [
+          "Trace MRO manually on a 3-class diamond — no tools, just logic",
+          "Write a descriptor class from scratch (like Odoo fields do internally)",
+          "Write a decorator with arguments and stack 2 decorators correctly",
+          "Understand what super() actually resolves to across multiple inheritance",
+          "Build a metaclass that auto-registers subclasses into a dict",
+          "Write a context manager with both __enter__/__exit__ and contextlib",
+        ]
+      },
+      {
+        label: "Odoo ORM mental model",
+        tag: { label: "ORM", color: "background: var(--bg-success); color: var(--text-success);" },
+        items: [
+          "Know _name vs _inherit vs _inherits — explain the difference without notes",
+          "self is always a recordset — handle empty, single, and multi-record self",
+          "self.env, self.env.cr, self.env.context — know what each one is",
+          "sudo(), with_context(), with_user() — when and why for each",
+          "filtered(), mapped(), sorted() — use all 3 in one real scenario",
+          "Compute methods: @api.depends, store=True vs store=False tradeoffs",
+        ]
+      }
+    ]
+  },
+  {
+    title: "Week 3–4: Integration patterns + AI directing",
+    subtitle: "Design first, then prompt — stop being a copy-paster",
+    badge: "Integration",
+    badgeColor: "background: var(--bg-warning); color: var(--text-warning);",
+    weekdaySchedule: [
+      { day: "Mon", time: "4h", blocks: [
+        { time: "0–2h", task: "External API integration: requests, error handling, retries" },
+        { time: "2–3h", task: "Store API results on Odoo model correctly" },
+        { time: "3–4h", task: "Design a full module spec in plain English first" },
+      ]},
+      { day: "Tue", time: "4h", blocks: [
+        { time: "0–1.5h", task: "Transient model (wizard) pattern end to end" },
+        { time: "1.5–3h", task: "ir.cron + scheduled action with proper locking" },
+        { time: "3–4h", task: "AI generates from your spec — review + catch bugs" },
+      ]},
+      { day: "Wed", time: "4h", blocks: [
+        { time: "0–2h", task: "Raw SQL: self.env.cr.execute() with %s params only" },
+        { time: "2–3h", task: "When to commit vs rollback — cursor management" },
+        { time: "3–4h", task: "UserError vs ValidationError vs _logger — which when" },
+      ]},
+      { day: "Thu", time: "4h", blocks: [
+        { time: "0–2h", task: "onchange vs @api.constrains — difference + both in code" },
+        { time: "2–3.5h", task: "One2many + Many2many write patterns (0,0,0) syntax" },
+        { time: "3.5–4h", task: "AI prompt writing: spec → prompt → review drill" },
+      ]},
+      { day: "Fri", time: "4h", blocks: [
+        { time: "0–2h", task: "Build: full external API sync module — design first" },
+        { time: "2–3h", task: "Identify 3 bugs in AI output before running it" },
+        { time: "3–4h", task: "Refactor to production standard — no AI" },
+      ]},
+    ],
+    weekendSchedule: [
+      { block: "Sat 0–3h", task: "Build full wizard + cron job combo from scratch" },
+      { block: "Sat 3–6h", task: "Add raw SQL reporting query with parameterization" },
+      { block: "Sat 6–10h", task: "Break your own module intentionally — fix it" },
+      { block: "Sun 0–4h", task: "Read a production-grade community integration module" },
+      { block: "Sun 4–7h", task: "Replicate the architecture in a different domain" },
+      { block: "Sun 7–10h", task: "Document what you can now do without AI help" },
+    ],
+    sections: [
+      {
+        label: "Integration skills",
+        tag: { label: "Integration", color: "background: var(--bg-warning); color: var(--text-warning);" },
+        items: [
+          "Call an external REST API from Odoo and store the result on a model",
+          "Handle API errors without crashing — UserError, ValidationError, logging",
+          "Use ir.cron to schedule a sync job with proper record locking",
+          "Write a transient model wizard that processes records in bulk",
+          "self.env.cr.execute() with %s params only — never f-strings",
+          "Understand when to commit vs rollback inside cursor context",
+        ]
+      },
+      {
+        label: "AI agent directing",
+        tag: { label: "AI workflow", color: "background: var(--bg-accent); color: var(--text-accent);" },
+        items: [
+          "Write the full module spec in plain English before any prompt",
+          "Prompt with: model name, field types, method signatures, constraints",
+          "Read every generated method and explain what it does before running",
+          "Identify at least 1 bug or smell in every AI-generated file",
+          "Know the 5 most common AI Odoo mistakes: api.depends, sudo, _inherit, (0,0,0), missing depends",
+          "Refactor AI output to production standard before every commit",
+        ]
+      }
+    ]
+  },
+  {
+    title: "Week 5–6: Advanced patterns + prod fluency",
+    subtitle: "The hard stuff that separates mid-level from senior",
+    badge: "Advanced",
+    badgeColor: "background: var(--bg-danger); color: var(--text-danger);",
+    weekdaySchedule: [
+      { day: "Mon", time: "4h", blocks: [
+        { time: "0–2h", task: "Override core Odoo method with super() — don't break it" },
+        { time: "2–3.5h", task: "Detect and fix an N+1 query in real code" },
+        { time: "3.5–4h", task: "ormcache: what it does, when to bust it" },
+      ]},
+      { day: "Tue", time: "4h", blocks: [
+        { time: "0–2h", task: "QWeb report: template + controller + ir.actions.report" },
+        { time: "2–3.5h", task: "Custom SQL query backing a report — parameterized" },
+        { time: "3.5–4h", task: "AI generates report — you catch what it gets wrong" },
+      ]},
+      { day: "Wed", time: "4h", blocks: [
+        { time: "0–2h", task: "Multi-company: company_id, company_dependent fields" },
+        { time: "2–3h", task: "Record rules: ir.rule from scratch" },
+        { time: "3–4h", task: "Security CSV: groups, implied_ids, access rights" },
+      ]},
+      { day: "Thu", time: "4h", blocks: [
+        { time: "0–2h", task: "Data migration: pre_ and post_ hooks, upgrade scripts" },
+        { time: "2–3.5h", task: "odoo shell: query models, call methods, test live" },
+        { time: "3.5–4h", task: "Profile a slow compute method, fix it" },
+      ]},
+      { day: "Fri", time: "4h", blocks: [
+        { time: "0–2h", task: "Debug a real prod issue — no AI, just logs + shell" },
+        { time: "2–3.5h", task: "Write a module that installs clean first try" },
+        { time: "3.5–4h", task: "Gap doc review — anything still fuzzy from wk1–4" },
+      ]},
+    ],
+    weekendSchedule: [
+      { block: "Sat 0–3h", task: "Override sale.order or account.move — full method extension" },
+      { block: "Sat 3–6h", task: "Add cross-model computed field with complex depends" },
+      { block: "Sat 6–10h", task: "Build a full QWeb report with raw SQL backing" },
+      { block: "Sun 0–4h", task: "Hard integration: payment provider or external ERP sync" },
+      { block: "Sun 4–7h", task: "Profile your whole module — find and fix 1 real bottleneck" },
+      { block: "Sun 7–10h", task: "Full security audit: rules, groups, access rights review" },
+    ],
+    sections: [
+      {
+        label: "Advanced Odoo",
+        tag: { label: "Advanced", color: "background: var(--bg-danger); color: var(--text-danger);" },
+        items: [
+          "Override a core Odoo method with super() without breaking existing behavior",
+          "All constraint types: @api.constrains, SQL constraints, onchange vs constrains",
+          "QWeb report: template + controller + ir.actions.report end to end",
+          "Detect and fix an N+1 query — prefetch_ids or single SQL",
+          "ormcache: understand it, use it, bust it correctly",
+          "Multi-company: company_id, company_dependent fields, record rules",
+        ]
+      },
+      {
+        label: "Prod-readiness",
+        tag: { label: "Prod", color: "background: var(--bg-success); color: var(--text-success);" },
+        items: [
+          "Write a data migration script with pre_ and post_ hooks",
+          "ir.rule (record rules) — write one from scratch for a real use case",
+          "Security: groups, implied_ids, access rights CSV — complete setup",
+          "_logger.info/warning/error in the right places — not everywhere",
+          "Debug with odoo shell — query models, test methods live",
+          "Module installs with no errors on first try in a clean DB",
+        ]
+      }
+    ]
+  },
+  {
+    title: "Week 7–8: Second nature + architect mode",
+    subtitle: "You design, AI executes, you review at speed",
+    badge: "Fluency",
+    badgeColor: "background: var(--bg-pro); color: var(--text-pro);",
+    weekdaySchedule: [
+      { day: "Mon", time: "4h", blocks: [
+        { time: "0–0.5h", task: "Design a module architecture on paper — 30 min max" },
+        { time: "0.5–2h", task: "AI generates it — review entire output in <90 min" },
+        { time: "2–4h", task: "Fix what's wrong, understand every line you touch" },
+      ]},
+      { day: "Tue", time: "4h", blocks: [
+        { time: "0–2h", task: "Refactor something from prod — make it cleaner" },
+        { time: "2–3h", task: "Deep dive: one thing still fuzzy from the last 4 weeks" },
+        { time: "3–4h", task: "Teach back: explain one concept as if to a junior dev" },
+      ]},
+      { day: "Wed", time: "4h", blocks: [
+        { time: "0–2h", task: "Design + AI generate a second harder module" },
+        { time: "2–3.5h", task: "Identify everything wrong before running a single line" },
+        { time: "3.5–4h", task: "Fix it — measure how much review time is dropping" },
+      ]},
+      { day: "Thu", time: "4h", blocks: [
+        { time: "0–2h", task: "Performance: profile your most complex prod module" },
+        { time: "2–3.5h", task: "Find the worst bottleneck — fix it properly" },
+        { time: "3.5–4h", task: "Document what you changed and why" },
+      ]},
+      { day: "Fri", time: "4h", blocks: [
+        { time: "0–2h", task: "Full code review of your own last 6 weeks of work" },
+        { time: "2–3h", task: "Make your personal Odoo cheatsheet / mental model doc" },
+        { time: "3–4h", task: "Plan: what's still weak? Build your 30-day continuation" },
+      ]},
+    ],
+    weekendSchedule: [
+      { block: "Sat 0–4h", task: "Build the hardest thing you've been avoiding" },
+      { block: "Sat 4–7h", task: "Full AI-directed build: design → prompt → review → fix" },
+      { block: "Sat 7–10h", task: "Measure: how fast can you review 500 lines of AI code?" },
+      { block: "Sun 0–4h", task: "Tackle one real prod pain point — solve it properly" },
+      { block: "Sun 4–7h", task: "Write your personal Odoo patterns reference doc" },
+      { block: "Sun 7–10h", task: "Reflection: what's second nature, what's next" },
+    ],
+    sections: [
+      {
+        label: "Architect instincts",
+        tag: { label: "Architect", color: "background: var(--bg-pro); color: var(--text-pro);" },
+        items: [
+          "Map Odoo model structure for a business requirement in under 5 minutes",
+          "Know which existing Odoo models to inherit vs create fresh",
+          "Spot bad coupling, wrong field placement, or bad compute on sight",
+          "Predict what AI will get wrong before seeing the output",
+          "Write prompts specific enough that AI output needs under 10 min of fixes",
+          "Explain any generated code line to a non-technical stakeholder",
+        ]
+      },
+      {
+        label: "Permanent habits",
+        tag: { label: "Habit", color: "background: var(--bg-success); color: var(--text-success);" },
+        items: [
+          "15-min rule: every AI success → understand why before moving on",
+          "Gap doc: running note of things not fully understood today",
+          "No copy-paste without reading: every AI line is read before it runs",
+          "Design-first: spec written before the first prompt, every time",
+          "Weekly review: what broke, why, what you'd do differently",
+          "Teach one thing per week — explaining forces real understanding",
+        ]
+      }
+    ]
+  }
+];
+
+const state = {
+  week: 0,
+  checked: {}
+};
+
+try {
+  const saved = localStorage.getItem('odoo_4h_checklist');
+  if (saved) state.checked = JSON.parse(saved);
+} catch(e) {}
+
+function key(w, s, i) { return `${w}-${s}-${i}`; }
+function save() { try { localStorage.setItem('odoo_4h_checklist', JSON.stringify(state.checked)); } catch(e) {} }
+
+function totalItems(w) {
+  return WEEKS[w].sections.reduce((a, s) => a + s.items.length, 0);
+}
+function doneItems(w) {
+  let count = 0;
+  WEEKS[w].sections.forEach((s, si) => s.items.forEach((_, ii) => {
+    if (state.checked[key(w, si, ii)]) count++;
+  }));
+  return count;
+}
+
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = WEEKS.map((w, i) => {
+    const pct = Math.round(doneItems(i) / totalItems(i) * 100);
+    return `<button class="tab ${i === state.week ? 'active' : ''}" onclick="setWeek(${i})">Wk ${i*2+1}–${i*2+2}${pct > 0 ? ' · ' + pct + '%' : ''}</button>`;
+  }).join('');
+}
+
+function renderContent() {
+  const w = WEEKS[state.week];
+  const wi = state.week;
+  const done = doneItems(wi), total = totalItems(wi);
+  const pct = Math.round(done / total * 100);
+
+  const weeklyHours = 4 * 5 + 10 * 2;
+  const totalHours = weeklyHours * 2;
+
+  let html = `
+    <div class="week-header">
+      <div>
+        <div class="week-title">${w.title}</div>
+        <div class="week-subtitle">${w.subtitle}</div>
+      </div>
+      <div class="week-badge" style="${w.badgeColor}">${w.badge}</div>
+    </div>
+
+    <div class="hours-summary">
+      <div class="hours-card">
+        <div class="hours-num" style="color: var(--text-accent);">20h</div>
+        <div class="hours-label">weekdays/wk<br>5 × 4h</div>
+      </div>
+      <div class="hours-card">
+        <div class="hours-num" style="color: var(--text-accent);">20h</div>
+        <div class="hours-label">weekends/wk<br>2 × 10h</div>
+      </div>
+      <div class="hours-card">
+        <div class="hours-num" style="color: var(--text-accent);">40h</div>
+        <div class="hours-label">total/week<br>~160h in 4 wks</div>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" style="width: ${pct}%"></div>
+    </div>
+  `;
+
+  html += `<div class="schedule-grid">`;
+
+  html += `<div class="schedule-card">
+    <div class="schedule-label">Weekday blocks (4h each)</div>`;
+  w.weekdaySchedule.forEach(day => {
+    html += `<div style="margin-bottom: 8px;">
+      <div style="font-size: 12px; font-weight: 500; color: var(--text-primary); margin-bottom: 4px;">${day.day}</div>`;
+    day.blocks.forEach(b => {
+      html += `<div class="schedule-row"><span class="time">${b.time}</span><span class="task">${b.task}</span></div>`;
+    });
+    html += `</div>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="schedule-card">
+    <div class="schedule-label">Weekend blocks</div>`;
+  w.weekendSchedule.forEach(r => {
+    html += `<div class="schedule-row"><span class="time">${r.block}</span><span class="task">${r.task}</span></div>`;
+  });
+  html += `</div>`;
+
+  html += `</div><div class="divider"></div>`;
+
+  w.sections.forEach((section, si) => {
+    html += `<div class="section-label">${section.label}</div><div class="checklist">`;
+    section.items.forEach((item, ii) => {
+      const k = key(wi, si, ii);
+      const isDone = !!state.checked[k];
+      html += `<div class="item ${isDone ? 'done' : ''}" onclick="toggle('${k}', this)">
+        <div class="checkbox"><span class="checkmark">✓</span></div>
+        <div style="flex:1">
+          <span class="item-text">${item}</span>
+          <span class="item-tag" style="${section.tag.color}">${section.tag.label}</span>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  html += `<div class="week-nav">
+    <button class="nav-btn" onclick="setWeek(${wi - 1})" ${wi === 0 ? 'disabled' : ''}>← Previous</button>
+    <span class="progress-label">${done} / ${total} done</span>
+    <button class="nav-btn" onclick="setWeek(${wi + 1})" ${wi === WEEKS.length - 1 ? 'disabled' : ''}>Next →</button>
+  </div>`;
+
+  document.getElementById('content').innerHTML = html;
+}
+
+function setWeek(i) {
+  if (i < 0 || i >= WEEKS.length) return;
+  state.week = i;
+  renderTabs();
+  renderContent();
+}
+
+function toggle(k, el) {
+  state.checked[k] = !state.checked[k];
+  save();
+  el.classList.toggle('done');
+  renderTabs();
+  const done = doneItems(state.week), total = totalItems(state.week);
+  document.querySelector('.progress-bar').style.width = Math.round(done/total*100) + '%';
+  document.querySelector('.progress-label').textContent = `${done} / ${total} done`;
+}
+
+renderTabs();
+renderContent();
+</script>

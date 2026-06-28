@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: var(--text-accent);
+}
+
+:root {
+  /* SHARP CORNERS */
+  --radius: 0px;
+  
+  /* Enterprise Light Theme Variables */
+  --bg-app: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-sidebar: #ffffff;
+  --border: #cbd5e1; /* Sharp, visible slate borders */
+  --border-strong: #94a3b8;
+  --border-accent: #0f172a; /* Slate 900 for active state */
+  
+  --surface-0: #f1f5f9;
+  --surface-1: #e2e8f0;
+  --surface-2: #cbd5e1;
+  
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  
+  --bg-accent: #f1f5f9;
+  --text-accent: #0f172a;
+  --fill-accent: #0f172a;
+  
+  --bg-pro: #f8fafc;
+  --text-pro: #475569;
+  --fill-pro: #475569;
+  
+  --bg-success: #f0fdf4;
+  --text-success: #166534;
+  --fill-success: #15803d;
+  
+  --bg-warning: #fffbeb;
+  --text-warning: #92400e;
+  --fill-warning: #b45309;
+  
+  --bg-danger: #fef2f2;
+  --text-danger: #991b1b;
+  --fill-danger: #b91c1c;
+  
+  /* Flat look: No soft rounded shadows */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+}
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* Custom scrollbar - flat & sharp */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
